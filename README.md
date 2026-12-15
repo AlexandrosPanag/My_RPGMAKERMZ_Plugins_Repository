@@ -2,7 +2,7 @@
 
 ![RPG Maker MZ](https://img.shields.io/badge/RPG%20Maker-MZ-green)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6-yellow)
-[![License](https://img.shields.io/badge/license-CC%20BY%204.0-orange)](https://creativecommons.org/licenses/by/4.0/)
+![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-orange)
 
 ## 👤 Author
 **Alexandros Panagiotakopoulos**
