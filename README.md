@@ -1,124 +1,92 @@
-# RPG Maker MZ - Professional Plugin Collection
+# RPG Maker MZ Plugin Collection
 
-**Copyright © Alexandros Panagiotakopoulos. All Rights Reserved.**
+![RPG Maker MZ](https://img.shields.io/badge/RPG%20Maker-MZ-green)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6-yellow)
+[![License](https://img.shields.io/badge/license-CC%20BY%204.0-orange)](https://creativecommons.org/licenses/by/4.0/)
 
-A comprehensive collection of performance optimization and game enhancement plugins for RPG Maker MZ, designed to improve gameplay experience and development workflow.
+## 👤 Author
+**Alexandros Panagiotakopoulos**
 
 ---
 
-## 🎮 About This Collection
+## 🎮 About
 
-This is a professional plugin collection focused on creating immersive RPG experiences with optimized performance. These plugins are designed to enhance both player experience and developer productivity in RPG Maker MZ projects.
+A collection of performance-focused plugins for RPG Maker MZ, built to improve both gameplay experience and development workflow.
 
-### 🌟 Project Philosophy
-- **Performance First**: Every plugin is designed with optimization in mind
-- **Developer Friendly**: Clear documentation and easy integration
-- **Player Experience**: Enhancing immersion without compromising performance
-- **Professional Quality**: Production-ready code with comprehensive error handling
+### Design Principles
+
+- **⚡ Performance First**: Every plugin is written with optimization in mind
+- **🔧 Developer Friendly**: Clear documentation and simple integration
+- **🎭 Player Experience**: Greater immersion without sacrificing frame rate
+- **🛡️ Reliability**: Defensive code with error handling
 
 ---
 
 ## 🚀 Quick Start
 
-### Installation
-1. **Download** the desired plugin files from this repository
-2. **Place** them in your RPG Maker MZ `js/plugins/` folder
-3. **Enable** the plugins in the Plugin Manager
-4. **Configure** parameters according to your project needs
-
-## ⚖️ License & Copyright
-
-## 📄 License & Attribution
-
-**Copyright © 2025-2027 Alexandros Panagiotakopoulos. All Rights Reserved.**
-
-Licensed under **Creative Commons Attribution 4.0 International License**
-
-**You are free to:**
-- ✅ **Share** — copy and redistribute in any medium or format
-- ✅ **Adapt** — remix, transform, and build upon the material
-- ✅ **Commercial Use** — use in commercial projects
-- ✅ **Modify** — change and customize for your needs
-
-**Under the following terms:**
-- 📝 **Attribution** — Give appropriate credit and link to the license
-- 📋 **Indicate Changes** — Note if you made changes
-- 🚫 **No Warranty** — Provided "as is"
-
-### Required Attribution
-```
-<Plugin name(s)> by Alexandros Panagiotakopoulos
-Licensed under CC BY 4.0
-```
+1. **Download** the plugin files from this repository
+2. **Place** them in your project's `js/plugins/` folder
+3. **Enable** them in the Plugin Manager
+4. **Configure** the parameters for your project
 
 ---
 
-**Copyright © 2025-2027 Alexandros Panagiotakopoulos. All Rights Reserved.**
+## 📦 Plugins
 
-
-**Minimum attribution:**
-```
-Plugins by Alexandros Panagiotakopoulos
-```
-
-**Full license details:** [LICENSE.md](LICENSE.md)
+| Plugin | Description | Documentation |
+|--------|-------------|---------------|
+| **PluginName** | Short description | [README](link) |
+| **PluginName** | Short description | [README](link) |
 
 ---
 
-## 💻 Support 
+## 💻 Support
 
-### Getting Help
-- **Documentation**: Check individual plugin README files
-- **Issues**: Report bugs or performance problems through official GitHub sections
-- **Questions**: Refer to comprehensive documentation provided
-- **Updates**: Watch this repository for latest versions
-
-### Professional Support
-For commercial projects requiring custom modifications or dedicated support, contact the copyright holder for licensing arrangements.
-
----
-
-## 🏆 Credits & Acknowledgments
-
-**Created by:** Alexandros Panagiotakopoulos  
-**Project Type:** Professional RPG Maker MZ Plugin Collection  
-**Focus:** Evolving game development of JRPG-Making to the next level 
-
-### Special Thanks
-- RPG Maker MZ community for feedback and testing
-- Performance optimization research and best practices
-- Open source community for development tools and resources
+| Need | Where |
+|------|-------|
+| **Documentation** | Individual plugin README files |
+| **Bug reports / performance issues** | [GitHub Issues](../../issues) |
+| **Updates** | Watch this repository |
+| **Custom work or dedicated support** | your-email@example.com |
 
 ---
 
 ## 🎮 Upcoming Game: RE;LIVE
 
-**An Epic RPG Adventure Coming Soon**
+An RPG in development that showcases these plugins in a full project, including time mechanics, dynamic day/night cycles, weather, lighting and effects.
 
-Experience the power of these optimization plugins firsthand in **RE;LIVE**, an upcoming RPG that showcases the full potential of performance-optimized game development.
-
-### 🌟 What to Expect
-- **Epic storytelling** with rich character development
-- **Advanced time mechanics** powered by my plugins, with commercial-tier improvements.
-- **Seamless performance** thanks to high-quality performance optimization!
-- **Immersive world** with dynamic day/night cycles, weather, lighting and effects!
-- **Professional polish** demonstrating plugin capabilities
-
-### 📅 Release Information
-- **Status:** In Development
-- **Release Date:** TBA (To Be Announced)
+- **Status:** In development
 - **Platform:** RPG Maker MZ
-- **More Information:** Coming Soon
+- **Release date:** TBA
 
-*RE;LIVE will serve as the ultimate showcase of what's possible when combining creative storytelling with performance-optimized plugin architecture.*
-
-### 🛡️ Trademark Notice
-**RE;LIVE™** is a trademark of Alexandros Panagiotakopoulos. All rights reserved. Unauthorized use of this trademark is prohibited.
+**RE;LIVE™** is a trademark of Alexandros Panagiotakopoulos. Unauthorized use is prohibited.
 
 ---
 
-**Copyright © Alexandros Panagiotakopoulos. All Rights Reserved.**
+## 🙏 Acknowledgments
 
-*Building better RPGs through optimized performance and enhanced player experience.*
+- The RPG Maker MZ community for feedback and testing
+- The open source community for development tools and resources
 
-**Happy game developing! 🎮**
+---
+
+## 📄 License
+
+© 2025–2027 Alexandros Panagiotakopoulos. Licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). Full text: [LICENSE.md](LICENSE.md).
+
+You are free to:
+- **Share** — copy and redistribute the material in any medium or format
+- **Adapt** — remix, transform, and build upon the material, including for commercial use
+
+Under the following terms:
+- **Attribution** — Give appropriate credit, link to the license, and indicate if changes were made
+- **No warranty** — Provided "as is"
+
+### Required Attribution
+
+```
+<Plugin name(s)> by Alexandros Panagiotakopoulos
+Licensed under CC BY 4.0
+```
+
+Minimum attribution: `Plugins by Alexandros Panagiotakopoulos`
