@@ -1,6 +1,7 @@
 //=============================================================================
 // Plugin Content Validator
 // Version: 1.1.0
+// Date 28/12/2026
 //=============================================================================
 
 /*:
@@ -8,7 +9,7 @@
  * @plugindesc Detects orphaned plugin commands, notetags, and mismatches in your project
  * @author Alexandros Panagiotakopoulos
  * @url https://alexandrospanag.github.io
- * @date 15/11/2025
+ * @date 28/12/2026
  *
  * @help
  * ============================================================================
@@ -189,7 +190,7 @@
     //=========================================================================
     // Plugin Validator Core
     //=========================================================================
-    
+
     class PluginValidator {
         constructor() {
             this.isRunning = false;
@@ -218,24 +219,24 @@
             }
             console.log('%c=== Plugin Content Validator ===', 'color: #4CAF50; font-size: 16px; font-weight: bold;');
             console.log('Starting validation scan...\n');
-            
+
             // Check if game is properly initialized
             if (typeof $plugins === 'undefined') {
                 console.log('%c❌ ERROR: $plugins is not defined!', 'color: #f44336; font-weight: bold;');
                 console.log('The game may not be fully loaded. Try running this after the title screen or during gameplay.');
                 return;
             }
-            
+
             if (!$dataActors || !$dataClasses || !$dataSkills || !$dataMapInfos) {
                 console.log('%c❌ ERROR: Database not loaded!', 'color: #f44336; font-weight: bold;');
                 console.log('Please run validation during gameplay or after the game has fully loaded.');
                 return;
             }
-            
+
             console.log(`Found ${$plugins.length} total plugins in list`);
             const activeCount = $plugins.filter(p => p && p.status).length;
             console.log(`Found ${activeCount} active plugins\n`);
-            
+
             this.isRunning = true;
             try {
                 this.reset();
@@ -264,7 +265,7 @@
         //---------------------------------------------------------------------
         buildPluginRegistry() {
             console.log('%cPhase 1: Building plugin registry...', 'color: #2196F3; font-weight: bold;');
-            
+
             $plugins
                 .filter(plugin => plugin && plugin.status)
                 .forEach(plugin => this.activePlugins.set(Utils.extractFileName(plugin.name), plugin));
@@ -385,7 +386,7 @@
         //---------------------------------------------------------------------
         scanDatabase() {
             console.log('%cPhase 3: Scanning database for notetags...', 'color: #2196F3; font-weight: bold;');
-            
+
             const databases = [
                 { name: 'Actors', data: $dataActors },
                 { name: 'Classes', data: $dataClasses },
@@ -396,13 +397,13 @@
                 { name: 'Enemies', data: $dataEnemies },
                 { name: 'States', data: $dataStates }
             ];
-            
+
             databases.forEach(db => {
                 if (!db.data) return;
-                
+
                 db.data.forEach((entry, index) => {
                     if (!entry || !entry.note) return;
-                    
+
                     this.scanNotetags(entry.note, db.name, index, entry.name);
                 });
             });
@@ -412,11 +413,11 @@
             // Pattern to match notetags: <tagname> or <tagname: value>
             const notetagPattern = /<([^>:]+)(?::([^>]+))?>/g;
             let match;
-            
+
             while ((match = notetagPattern.exec(notetext)) !== null) {
                 const tagName = match[1].trim();
                 const tagValue = match[2] ? match[2].trim() : null;
-                
+
                 // Closing half of a block notetag, e.g. </tag>
                 if (tagName.startsWith('/')) continue;
 
@@ -428,7 +429,7 @@
                         issue: 'Nested or malformed brackets'
                     });
                 }
-                
+
                 // Check if this notetag is recognized
                 // This is a simplified check - in reality, we'd need plugin metadata
                 if (!this.isRecognizedNotetag(tagName)) {
@@ -440,11 +441,11 @@
                     });
                 }
             }
-            
+
             // Check for unclosed tags
             const openBrackets = (notetext.match(/</g) || []).length;
             const closeBrackets = (notetext.match(/>/g) || []).length;
-            
+
             if (openBrackets !== closeBrackets) {
                 this.report.malformedNotetags.push({
                     location: `${dbType} - ${entryName} (ID: ${entryId})`,
@@ -489,24 +490,24 @@
             // Levenshtein distance-based similarity
             const longer = str1.length > str2.length ? str1 : str2;
             const shorter = str1.length > str2.length ? str2 : str1;
-            
+
             if (longer.length === 0) return 1.0;
-            
+
             const distance = this.levenshteinDistance(longer.toLowerCase(), shorter.toLowerCase());
             return (longer.length - distance) / longer.length;
         }
 
         levenshteinDistance(str1, str2) {
             const matrix = [];
-            
+
             for (let i = 0; i <= str2.length; i++) {
                 matrix[i] = [i];
             }
-            
+
             for (let j = 0; j <= str1.length; j++) {
                 matrix[0][j] = j;
             }
-            
+
             for (let i = 1; i <= str2.length; i++) {
                 for (let j = 1; j <= str1.length; j++) {
                     if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
@@ -520,7 +521,7 @@
                     }
                 }
             }
-            
+
             return matrix[str2.length][str1.length];
         }
 
@@ -537,7 +538,7 @@
         generateReport() {
             console.log('\n%c========== VALIDATION REPORT ==========', 'color: #FF9800; font-size: 14px; font-weight: bold;');
             console.log(`Generated: ${this.report.timestamp}\n`);
-            
+
             // Orphaned Plugin Commands
             if (this.report.orphanedCommands.length > 0) {
                 console.log('%c❌ Orphaned Plugin Commands:', 'color: #f44336; font-weight: bold;');
@@ -551,7 +552,7 @@
             } else {
                 console.log('%c✓ No orphaned plugin commands found', 'color: #4CAF50;');
             }
-            
+
             // Orphaned Notetags
             if (this.report.orphanedNotetags.length > 0) {
                 console.log('%c❌ Unrecognized Notetags:', 'color: #f44336; font-weight: bold;');
@@ -564,7 +565,7 @@
             } else {
                 console.log('%c✓ No unrecognized notetags found', 'color: #4CAF50;');
             }
-            
+
             // Malformed Notetags
             if (this.report.malformedNotetags.length > 0) {
                 console.log('%c❌ Malformed Notetags:', 'color: #f44336; font-weight: bold;');
@@ -577,7 +578,7 @@
             } else {
                 console.log('%c✓ No malformed notetags found', 'color: #4CAF50;');
             }
-            
+
             // Script Call Issues
             if (this.report.scriptCallIssues.length > 0) {
                 console.log('%c⚠️  Potential Script Call Issues:', 'color: #FF9800; font-weight: bold;');
@@ -591,17 +592,17 @@
             } else {
                 console.log('%c✓ No script call issues detected', 'color: #4CAF50;');
             }
-            
+
             // Summary
             const totalIssues = this.countIssues();
-            
+
             console.log('\n%c========== SUMMARY ==========', 'color: #FF9800; font-size: 14px; font-weight: bold;');
             console.log(`Total Issues Found: ${totalIssues}`);
             console.log(`- Orphaned Commands: ${this.report.orphanedCommands.length}`);
             console.log(`- Unrecognized Notetags: ${this.report.orphanedNotetags.length}`);
             console.log(`- Malformed Notetags: ${this.report.malformedNotetags.length}`);
             console.log(`- Script Call Issues: ${this.report.scriptCallIssues.length}`);
-            
+
             console.log('\nTo export this report, run: PluginValidator.exportReport()');
         }
 
@@ -618,10 +619,10 @@
             output += "RPG MAKER MZ - PLUGIN CONTENT VALIDATION REPORT\n";
             output += "Generated: " + new Date().toLocaleString() + "\n";
             output += "=".repeat(80) + "\n\n";
-            
+
             // Summary Section
             const totalIssues = this.countIssues();
-            
+
             output += "SUMMARY\n";
             output += "-".repeat(80) + "\n";
             output += `Total Issues Found: ${totalIssues}\n`;
@@ -630,7 +631,7 @@
             output += `  - Malformed Notetags: ${this.report.malformedNotetags.length}\n`;
             output += `  - Script Call Issues: ${this.report.scriptCallIssues.length}\n`;
             output += "\n\n";
-            
+
             // Active Plugins Section
             output += "ACTIVE PLUGINS\n";
             output += "-".repeat(80) + "\n";
@@ -647,7 +648,7 @@
                 output += "No active plugins detected.\n";
             }
             output += "\n\n";
-            
+
             // Registered Commands Section
             output += "REGISTERED PLUGIN COMMANDS\n";
             output += "-".repeat(80) + "\n";
@@ -660,7 +661,7 @@
                 output += "No plugin commands registered.\n";
             }
             output += "\n\n";
-            
+
             // Orphaned Plugin Commands
             output += "=".repeat(80) + "\n";
             output += "ORPHANED PLUGIN COMMANDS\n";
@@ -682,7 +683,7 @@
                 output += "\nNo orphaned plugin commands found. ✓\n";
             }
             output += "\n\n";
-            
+
             // Unrecognized Notetags
             output += "=".repeat(80) + "\n";
             output += "UNRECOGNIZED NOTETAGS\n";
@@ -699,7 +700,7 @@
                 output += "\nNo unrecognized notetags found. ✓\n";
             }
             output += "\n\n";
-            
+
             // Malformed Notetags
             output += "=".repeat(80) + "\n";
             output += "MALFORMED NOTETAGS\n";
@@ -718,7 +719,7 @@
                 output += "\nNo malformed notetags found. ✓\n";
             }
             output += "\n\n";
-            
+
             // Script Call Issues
             output += "=".repeat(80) + "\n";
             output += "POTENTIAL SCRIPT CALL ISSUES\n";
@@ -739,28 +740,28 @@
                 output += "\nNo script call issues detected. ✓\n";
             }
             output += "\n\n";
-            
+
             // Footer
             output += "=".repeat(80) + "\n";
             output += "END OF REPORT\n";
             output += "=".repeat(80) + "\n";
-            
+
             // Download the file
             const blob = new Blob([output], { type: 'text/plain' });
             const url = URL.createObjectURL(blob);
-            
+
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Plugin_Validation_Report_${new Date().toISOString().slice(0,10)}.txt`;
+            a.download = `Plugin_Validation_Report_${new Date().toISOString().slice(0, 10)}.txt`;
             document.body.appendChild(a);
             a.click();
-            
+
             // Cleanup
             setTimeout(() => {
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
             }, 100);
-            
+
             console.log('%cReport exported successfully!', 'color: #4CAF50; font-weight: bold;');
             if ($gameMessage && !DataManager.isBattleTest() && !DataManager.isEventTest()) {
                 $gameMessage.add("Plugin validation report exported!");
@@ -771,13 +772,13 @@
     //=========================================================================
     // Global Access
     //=========================================================================
-    
+
     window.PluginValidator = new PluginValidator();
 
     //=========================================================================
     // Plugin Commands
     //=========================================================================
-    
+
     PluginManager.registerCommand(pluginName, "runValidation", () => {
         window.PluginValidator.runValidation();
     });
