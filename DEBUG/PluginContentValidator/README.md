@@ -1,362 +1,175 @@
 # Plugin Content Validator for RPG Maker MZ
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
+![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)
 ![RPG Maker MZ](https://img.shields.io/badge/RPG%20Maker-MZ-red.svg)
 ![License](https://img.shields.io/badge/license-CC%20BY%204.0-green.svg)
 
-A comprehensive validation tool that detects orphaned plugin commands, unrecognized notetags, and potential issues in your RPG Maker MZ project. Perfect for maintaining clean, bug-free projects and catching errors before they cause runtime problems.
+A validation tool that finds orphaned plugin commands, unrecognized notetags and other potential issues in your RPG Maker MZ project, so you can catch them before they cause problems at runtime.
 
 ## ✨ Features
 
-- 🔍 **Plugin Command Detection** - Finds calls to disabled or removed plugins
-- 🏷️ **Notetag Validation** - Identifies unrecognized notetags in database entries
-- ⚠️ **Syntax Checking** - Detects malformed notetags and unclosed brackets
-- 📜 **Script Analysis** - Scans for potentially problematic script calls
-- 🎯 **Smart Suggestions** - Offers similar command names for typos
-- 📊 **Detailed Reports** - Beautiful, formatted validation reports
-- 💾 **Export Function** - Save reports as readable .txt files
-- 🚀 **Performance Optimized** - Efficient scanning with minimal overhead
+- 🔍 **Plugin Command Detection**: finds commands that no enabled plugin has registered
+- 🗺️ **Project-Wide Event Scan**: checks all maps, common events and troop events
+- 🏷️ **Notetag Validation**: identifies unrecognized notetags in database entries
+- ⚠️ **Syntax Checking**: detects nested or mismatched angle brackets
+- 📜 **Script Analysis**: flags script calls that mention possibly missing plugins
+- 🎯 **Suggestions**: offers close matches for mistyped commands and notetags
+- 💾 **Export**: saves the report as a .txt file
 
 ## 📦 Installation
 
 1. Download `PluginContentValidator.js`
 2. Place it in your project's `js/plugins/` folder
-3. Open RPG Maker MZ Plugin Manager
-4. Add "PluginContentValidator" to your plugin list
-5. Enable the plugin
-6. Save your project
+3. Open the Plugin Manager in RPG Maker MZ
+4. Add `PluginContentValidator` to your plugin list and enable it
+5. Save your project
 
 ## 🎮 Usage
 
-### Console Commands
+### Console
 
-Open the developer console (F8 during test play) and use these commands:
+Save your project, start a test play, open the developer console (F8) and run:
 
 ```javascript
-// Run full validation scan
+// Run a full validation scan
 PluginValidator.runValidation()
 
-// Export the last report to a text file
+// After "Validation Complete" appears, export the report
 PluginValidator.exportReport()
 ```
 
 ### Plugin Commands
 
-You can also run validation using plugin commands in events:
+The same actions are available as event commands:
 
-- **Run Full Validation** - Scans the entire project for issues
-- **Export Report** - Exports the validation report to a .txt file
+- **Run Full Validation**
+- **Export Report**
 
-### Reading the Report
+The scan runs in the background, so an event does not wait for it to finish. If you call both from one event, add a **Wait** between them that is long enough for your project. An export requested during a scan is skipped with a console message.
 
-The validation report includes several sections:
+## 📊 Reading the Report
 
-#### 1. Summary
-Quick overview of total issues found in each category.
+The console shows the findings and a summary. The exported file also lists your active plugins and all registered commands.
 
-#### 2. Active Plugins
-Lists all currently enabled plugins in your project.
+### Orphaned Plugin Commands ❌
 
-#### 3. Registered Plugin Commands
-Shows all available plugin commands that can be called.
+Commands in events that will not work because the plugin is disabled or removed, or does not register that command.
 
-#### 4. Orphaned Plugin Commands
-**🚨 CRITICAL** - Plugin commands in events that don't match any registered command:
 ```
 Location: Map: Town (ID: 4)
 Event ID: 5
 Command: RE;LIVE/MiniMapOverlay addMarker
-Suggestion: Did you mean: MiniMapOverlay:setQuestMarker?
+Suggestion: No similar command found
 ```
 
-**Action Required**: Fix these by:
-- Correcting the command name
-- Re-enabling the required plugin
-- Removing the unused command
+**Fix:** correct the command, re-enable the plugin or remove the command.
 
-#### 5. Unrecognized Notetags
-**ℹ️ INFORMATIONAL** - Notetags that don't match common patterns:
+### Unrecognized Notetags ℹ️
+
+Tags that are not in the validator's known list. They may be typos, or valid tags that you have not added yet.
+
 ```
 Location: Skills - Fireball (ID: 6)
-Tag Name: cooldown
-Suggestion: Check plugin documentation for valid notetags
+Tag: <cooldwn: 3>
+Suggestion: Did you mean: <cooldown>?
 ```
 
-**Note**: These are often intentional custom notetags used by your plugins. Only investigate if you suspect a typo.
+### Malformed Notetags ⚠️
 
-#### 6. Malformed Notetags
-**⚠️ WARNING** - Syntax errors in notetags:
+Entries with nested brackets such as `<<cooldown:5>>`, or with different numbers of `<` and `>`, such as `<cooldown:5`.
+
 ```
 Location: Skills - Ice Blast (ID: 15)
 Issue: Mismatched brackets: 3 opening, 2 closing
 ```
 
-**Action Required**: Fix syntax errors immediately as they may cause runtime issues.
+### Potential Script Call Issues ⚠️
 
-#### 7. Potential Script Call Issues
-**⚠️ WARNING** - Script calls that reference possibly non-existent plugins:
+Script calls of the form `Name.method(...)` where `Name` contains `Plugin` or `Game`, and is neither an enabled plugin nor an existing global object.
+
 ```
 Location: Map: Battle Arena (ID: 8)
-Issue: Reference to possibly non-existent plugin: CustomBattle
+Issue: Reference to possibly non-existent plugin: CustomBattlePlugin
 ```
 
-**Action Required**: Verify these scripts are correct or update them.
+Exported files are named `Plugin_Validation_Report_YYYY-MM-DD.txt`.
 
-## 🔧 What It Detects
+## 🏷️ Adding Your Own Notetags
 
-### Orphaned Plugin Commands ❌
+Add your tags to the `KNOWN_TAGS` list near the top of `PluginContentValidator.js`. Matching ignores case.
 
-Finds plugin commands that won't work because:
-- The plugin was disabled or removed
-- The command name is misspelled
-- The plugin name format is incorrect
-
-**Example Issues:**
-```
-✅ Correct: StreetLampLighting:addStreetLamp
-❌ Wrong:   StreetLampLighting addMarker (command doesn't exist)
-❌ Wrong:   SteetLampLighting:addStreetLamp (typo in plugin name)
-```
-
-### Unrecognized Notetags ℹ️
-
-Identifies notetags that might be:
-- Typos in existing notetag names
-- References to disabled plugins
-- Custom tags (which is fine!)
-
-**Common Patterns Detected:**
-```
-<cooldown:5>        → Custom cooldown system
-<hpCost:20>         → HP cost mechanic
-<pierce>            → Armor penetration
-<element:Fire>      → Elemental system
-<classStyle:Mage>   → Descriptive tag
-```
-
-### Malformed Notetags ⚠️
-
-Catches syntax errors like:
-- Unclosed angle brackets: `<cooldown:5`
-- Nested brackets: `<<cooldown:5>>`
-- Mismatched pairs: `<tag> <tag> </tag>`
-- Invalid characters in tags
-
-### Script Call Issues ⚠️
-
-Detects potential problems in script calls:
-- References to non-existent plugins
-- Calls to possibly removed plugin functions
-- Suspicious namespace patterns
-
-## 📊 Report Format
-
-Reports are exported as beautifully formatted .txt files:
-
-```
-================================================================================
-RPG MAKER MZ - PLUGIN CONTENT VALIDATION REPORT
-Generated: 11/15/2025, 6:57:00 PM
-================================================================================
-
-SUMMARY
---------------------------------------------------------------------------------
-Total Issues Found: 1
-  - Orphaned Plugin Commands: 1
-  - Unrecognized Notetags: 0
-  - Malformed Notetags: 0
-  - Script Call Issues: 0
-
-[... detailed sections follow ...]
-```
-
-Files are named: `Plugin_Validation_Report_YYYY-MM-DD.txt`
-
-## 🎯 Use Cases
-
-### Pre-Release Testing
-Run validation before publishing to catch issues players might encounter.
-
-### Plugin Management
-Verify that disabling a plugin won't break existing content.
-
-### Collaboration
-Team members can validate project integrity after pulling changes.
-
-### Refactoring
-Safely rename or remove plugins by finding all references first.
-
-### Debugging
-Quickly identify why certain features aren't working as expected.
-
-### Documentation
-Generate reports showing which plugins and commands are actually used.
-
-## 🔧 Technical Details
-
-### Validation Process
-
-1. **Phase 1: Plugin Registry**
-   - Scans all active plugins
-   - Builds a map of registered commands
-   - Extracts command metadata
-
-2. **Phase 2: Map Scanning**
-   - Iterates through all map events
-   - Checks each plugin command call
-   - Validates command names and formats
-
-3. **Phase 3: Database Scanning**
-   - Scans all database entries (Actors, Classes, Skills, Items, etc.)
-   - Extracts and validates notetags
-   - Checks for syntax errors
-
-4. **Phase 4: Report Generation**
-   - Aggregates all findings
-   - Generates suggestions
-   - Formats output with color coding
-
-### Performance
-
-- **Efficient Scanning**: Processes maps and database in single pass
-- **Smart Caching**: Stores plugin registry for quick lookups
-- **Minimal Overhead**: No runtime impact during normal gameplay
-- **On-Demand**: Only runs when explicitly called
-
-### Command Name Matching
-
-The validator handles multiple plugin command formats:
 ```javascript
-// All these formats are recognized:
-"PluginName:commandName"
-"PluginName.commandName"
-"PluginName/commandName"
-"Path/To/PluginName:commandName"
-"RE;LIVE/PluginName:commandName"
+const KNOWN_TAGS = new Set([
+    // ...existing tags...
+    'element', 'classstyle'
+].map(tag => tag.toLowerCase()));
 ```
 
-### Typo Detection
+The default list is tailored to the RE;LIVE project's plugins, so expect to edit it for other projects.
 
-Uses Levenshtein distance algorithm to suggest corrections:
-```
-Command: "setQestMarker"
-Suggestion: Did you mean: setQuestMarker?
+## 🔧 How It Works
 
-Similarity Score: 92%
-```
+1. **Plugin registry:** reads the enabled plugins and the commands they registered with `PluginManager.registerCommand`
+2. **Event scan:** loads every map file and checks map, common and troop events
+3. **Database scan:** checks notetags on actors, classes, skills, items, weapons, armors, enemies and states
+4. **Report:** prints the findings and suggestions to the console
+
+Commands are matched by plugin file name and command name, so a plugin in a subfolder such as `RE;LIVE/PluginName` is matched as `PluginName`. The validator only runs when you call it.
 
 ## 🐛 Troubleshooting
 
-### "No active plugins detected"
-- Run validation during gameplay or after title screen loads
-- Ensure `$plugins` is initialized before running
-- Check that plugins are actually enabled in Plugin Manager
+**"Database not loaded"**: run the validation after the title screen has loaded.
 
-### "No plugin commands registered"
-- Some plugins don't register commands via standard methods
-- Manual plugin commands won't appear in the registry
-- This is normal for plugins without @command declarations
+**"Could not load map"**: check that the map's file exists in `data/` and is valid JSON, then save the project again.
 
-### Many "unrecognized notetags" warnings
-- These are usually intentional custom notetags
-- Only investigate if you suspect actual typos
-- Consider creating a whitelist of known custom tags
+**A command that works is reported as orphaned**: check that the plugin is enabled and registers the command under its own file name.
 
-### Report export not working
-- Ensure browser allows file downloads
-- Check browser's download settings
-- Try running from test play mode, not deployed game
+**Recent map changes are missing**: maps are read from disk, so save the project and run the scan again.
 
-## 💡 Best Practices
+**A formula is reported as mismatched brackets**: a `<` or `>` used as a comparison inside a note counts as a bracket.
 
-### Regular Validation
-Run validation periodically during development:
-- After adding/removing plugins
-- Before major releases
-- After database changes
-- When debugging mysterious issues
+**The export does not download**: try it from test play, and check your download settings if running in a browser.
 
-### Ignore Intentional Tags
-Don't worry about "unrecognized notetags" that are:
-- Part of your custom plugin systems
-- Descriptive tags for organization
-- Working correctly in-game
+## 💡 Suggested Workflow
 
-### Fix Critical Issues First
-Priority order:
-1. ⚠️ Malformed notetags (syntax errors)
-2. ❌ Orphaned plugin commands (won't work)
-3. ⚠️ Script call issues (potential problems)
-4. ℹ️ Unrecognized notetags (informational only)
+Run a validation after adding or removing plugins, after database changes and before releases. Fix issues in this order:
 
-### Document Your Notetags
-Keep a list of intentional custom notetags:
-```
-Project Notetags:
-- <cooldown:X> - Skill cooldown system
-- <hpCost:X> - HP cost for skills
-- <element:Type> - Custom elemental typing
-- <classStyle:Name> - Descriptive class tags
-```
-
-## 🔄 Workflow Integration
-
-### Development Workflow
-```
-1. Make changes to plugins/events/database
-2. Run: PluginValidator.runValidation()
-3. Fix any critical issues found
-4. Export report for documentation
-5. Commit changes with validation report
-```
-
-### Pre-Release Checklist
-```
-☐ Run full validation
-☐ Fix all orphaned plugin commands
-☐ Fix all malformed notetags
-☐ Review script call issues
-☐ Export final validation report
-☐ Verify no critical issues remain
-```
+1. Orphaned plugin commands
+2. Malformed notetags
+3. Script call issues
+4. Unrecognized notetags
 
 ## 📝 Limitations
 
-- **Current Map Only**: By default, only scans the currently loaded map
-  - Full project scanning requires all maps to be loaded
-  - This is a RPG Maker MZ limitation, not a plugin issue
+- Map notes, event notes, tileset notes and movement route scripts are not checked.
+- Notetags are only compared with the known list; the validator cannot tell whether a plugin really uses them.
+- Script calls are checked by name pattern, so some problems will be missed.
+- Issues that only appear at runtime, such as dynamically built commands, are not detected.
 
-- **Notetag Recognition**: Cannot know which notetags are "valid"
-  - Would require plugins to register their notetags
-  - Many "unrecognized" tags are actually working correctly
+## 🗒️ Changelog
 
-- **Runtime Detection**: Cannot detect issues that only appear at runtime
-  - Conditional script calls
-  - Dynamic plugin loading
-  - Variable-based commands
+### 1.1.0
+- Fixed: all maps are now scanned, not just the current one
+- Added: common event and troop event scanning
+- Added: notetag typo suggestions
+- Fixed: results no longer accumulate between runs
+- Fixed: command matching, multi-line script calls, block notetag closing tags and exported arguments
+- Removed: unused code
 
-## 🚀 Future Enhancements
-
-Potential features for future versions:
-- Configurable notetag whitelist
-- Full project scanning (all maps)
-- Integration with plugin metadata files
-- Auto-fix suggestions
-- GUI interface for non-technical users
-- Batch validation for multiple projects
-- Custom validation rules
+### 1.0.0
+- Initial release
 
 ## 📄 License
 
 This project is licensed under the **Creative Commons Attribution 4.0 International License**.
 
 You are free to:
-* ✅ **Share** — copy and redistribute in any medium or format
-* ✅ **Adapt** — remix, transform, and build upon the material
-* ✅ **Commercial Use** — use for commercial projects
+* ✅ **Share**: copy and redistribute in any medium or format
+* ✅ **Adapt**: remix, transform and build upon the material
+* ✅ **Commercial Use**: use for commercial projects
 
 Under the following terms:
-* 📝 **Attribution** — You must give appropriate credit, provide a link to the license, and indicate if changes were made.
+* 📝 **Attribution**: you must give appropriate credit, provide a link to the license and indicate if changes were made.
 
 [View Full License](https://creativecommons.org/licenses/by/4.0/)
 
@@ -364,18 +177,11 @@ Under the following terms:
 
 * **Author**: Alexandros Panagiotakopoulos
 * **Framework**: RPG Maker MZ Plugin System
-* **Technologies**: JavaScript ES6+, String Similarity Algorithms, Pattern Matching
-* **Inspiration**: Professional code linters and validation tools
 
 ## 🤝 Contributing
 
-Found a bug or have a suggestion? Feel free to:
-- Open an issue on GitHub
-- Submit a pull request
-- Share your validation reports
+Found a bug or have a suggestion? Open an issue or submit a pull request on GitHub.
 
 ---
 
 **Made with ❤️ for the RPG Maker community**
-
-*Keep your projects clean, your plugins organized, and your notetags validated!* ✨
